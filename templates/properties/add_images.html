@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Додати зображення - Dobre Wohnka{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="wrap">
+        <h1><i class="fas fa-images"></i> Додати зображення</h1>
+        <p>Завантажте фотографії для оголошення "{{ property.title }}"</p>
+    </div>
+</section>
+
+<section class="add-images-section">
+    <div class="wrap">
+        <div class="images-container">
+            <!-- Поточні зображення -->
+            {% if property.images.exists %}
+            <div class="current-images">
+                <h2><i class="fas fa-photo-video"></i> Поточні зображення</h2>
+                <div class="images-grid">
+                    {% for image in property.images.all %}
+                    <div class="image-item">
+                        <img src="{{ image.image.url }}" alt="Фото {{ forloop.counter }}">
+                        <div class="image-info">
+                            {% if image.is_main %}
+                            <span class="main-badge">Головне фото</span>
+                            {% endif %}
+                            <span class="order-badge">#{{ image.order|add:1 }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Форма завантаження -->
+            <div class="upload-form">
+                <h2><i class="fas fa-upload"></i> Завантажити нові зображення</h2>
+                
+                <!-- Drag & Drop зона -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Перетягніть зображення сюди</h3>
+                        <p>або натисніть для вибору файлів</p>
+                        <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-outline" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-folder-open"></i> Вибрати файли
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Прогрес завантаження -->
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Завантаження...</div>
+                </div>
+                
+                <!-- Завантажені зображення -->
+                <div class="uploaded-images" id="uploadedImages"></div>
+                
+                <!-- Форма завантаження -->
+                <form method="post" enctype="multipart/form-data" class="images-form" id="imagesForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="{{ form.images.id_for_label }}">
+                            <i class="fas fa-camera"></i> Виберіть зображення
+                        </label>
+                        {{ form.images }}
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i>
+                            Можна вибрати кілька зображень одночасно (максимум 10). 
+                            Перше зображення стане головним фото.
+                        </div>
+                        {% if form.images.errors %}
+                            <div class="form-errors">{{ form.images.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-upload"></i> Завантажити зображення
+                        </button>
+                        <a href="{% url 'properties:property_detail' property.pk %}" class="btn btn-outline btn-large">
+                            <i class="fas fa-arrow-left"></i> Повернутися до оголошення
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Поради -->
+            <div class="upload-tips">
+                <h3><i class="fas fa-lightbulb"></i> Поради для якісних фото</h3>
+                <ul>
+                    <li><i class="fas fa-check"></i> Використовуйте хороше освітлення</li>
+                    <li><i class="fas fa-check"></i> Зробіть фото всіх кімнат</li>
+                    <li><i class="fas fa-check"></i> Покажіть вид з вікон</li>
+                    <li><i class="fas fa-check"></i> Включіть фото кухні та ванної</li>
+                    <li><i class="fas fa-check"></i> Максимальний розмір файлу: 5MB</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.images-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.current-images {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.current-images h2 {
+    color: var(--primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.image-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.image-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.image-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main-badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.order-badge {
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.upload-form {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.upload-form h2 {
+    color: var(--primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px dashed #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    border-style: solid;
+    box-shadow: 0 0 0 3px rgba(43, 122, 120, 0.1);
+}
+
+.form-help {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+.form-errors {
+    color: var(--danger);
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.upload-tips {
+    background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    color: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.upload-tips h3 {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.upload-tips ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.upload-tips li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px 0;
+}
+
+.upload-tips li i {
+    color: var(--accent);
+    font-size: 16px;
+}
+
+/* Upload Zone Styles */
+.upload-zone {
+    border: 3px dashed #e0e0e0;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: #f8f9fa;
+}
+
+.upload-zone:hover {
+    border-color: var(--primary);
+    background: rgba(43, 122, 120, 0.05);
+}
+
+.upload-zone.dragover {
+    border-color: var(--primary);
+    background: rgba(43, 122, 120, 0.1);
+    transform: scale(1.02);
+}
+
+.upload-content i {
+    font-size: 48px;
+    color: var(--primary);
+    margin-bottom: 20px;
+}
+
+.upload-content h3 {
+    color: var(--text);
+    margin-bottom: 10px;
+    font-size: 24px;
+}
+
+.upload-content p {
+    color: var(--text-light);
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+/* Progress Bar */
+.upload-progress {
+    margin-bottom: 30px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+/* Uploaded Images */
+.uploaded-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.uploaded-image-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.uploaded-image-item img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+.uploaded-image-item .remove-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(244, 67, 54, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.uploaded-image-item .remove-btn:hover {
+    background: #d32f2f;
+    transform: scale(1.1);
+}
+
+.uploaded-image-item .main-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    background: var(--primary);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .images-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .upload-zone {
+        padding: 20px;
+    }
+    
+    .upload-content i {
+        font-size: 36px;
+    }
+    
+    .upload-content h3 {
+        font-size: 20px;
+    }
+}
+</style>
+
+<script>
+// Drag & Drop функціональність
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const uploadedImages = document.getElementById('uploadedImages');
+    
+    let uploadedFiles = [];
+    
+    // Drag & Drop events
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        
+        const files = Array.from(e.dataTransfer.files);
+        handleFiles(files);
+    });
+    
+    // Click to upload
+    uploadZone.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        handleFiles(files);
+    });
+    
+    function handleFiles(files) {
+        const imageFiles = files.filter(file => file.type.startsWith('image/'));
+        
+        if (imageFiles.length === 0) {
+            alert('Будь ласка, виберіть тільки зображення');
+            return;
+        }
+        
+        if (imageFiles.length > 10) {
+            alert('Максимум 10 зображень за раз');
+            return;
+        }
+        
+        // Перевірка розміру файлів
+        const oversizedFiles = imageFiles.filter(file => file.size > 5 * 1024 * 1024);
+        if (oversizedFiles.length > 0) {
+            alert('Деякі файли занадто великі. Максимум 5MB на файл');
+            return;
+        }
+        
+        uploadFiles(imageFiles);
+    }
+    
+    function uploadFiles(files) {
+        uploadProgress.style.display = 'block';
+        progressFill.style.width = '0%';
+        progressText.textContent = 'Завантаження...';
+        
+        let completed = 0;
+        const total = files.length;
+        
+        files.forEach((file, index) => {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            fetch('{% url "properties:upload_image" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addUploadedImage(data.url, file.name, index === 0);
+                    uploadedFiles.push({
+                        url: data.url,
+                        name: file.name,
+                        isMain: index === 0
+                    });
+                } else {
+                    console.error('Помилка завантаження:', data.error);
+                }
+                
+                completed++;
+                const progress = (completed / total) * 100;
+                progressFill.style.width = progress + '%';
+                progressText.textContent = `Завантажено ${completed} з ${total}`;
+                
+                if (completed === total) {
+                    setTimeout(() => {
+                        uploadProgress.style.display = 'none';
+                        progressText.textContent = 'Завантаження завершено!';
+                    }, 1000);
+                }
+            })
+            .catch(error => {
+                console.error('Помилка:', error);
+                completed++;
+            });
+        });
+    }
+    
+    function addUploadedImage(url, name, isMain) {
+        const imageItem = document.createElement('div');
+        imageItem.className = 'uploaded-image-item';
+        
+        imageItem.innerHTML = `
+            <img src="${url}" alt="${name}">
+            <button class="remove-btn" onclick="removeImage(this)">
+                <i class="fas fa-times"></i>
+            </button>
+            ${isMain ? '<span class="main-badge">Головне</span>' : ''}
+        `;
+        
+        uploadedImages.appendChild(imageItem);
+    }
+    
+    // Глобальна функція для видалення зображень
+    window.removeImage = function(button) {
+        const imageItem = button.closest('.uploaded-image-item');
+        imageItem.remove();
+    };
+});
+</script>
+{% endblock %}

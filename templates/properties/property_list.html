@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Нерухомість - Dobre Wohnka{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter me-2"></i>Фільтри</h5>
+    </div>
+                <div class="card-body">
+                    <form method="get" id="filterForm">
+                        <!-- Type Filter -->
+                        <div class="mb-3">
+                            <label class="form-label">Тип нерухомості</label>
+                            <select name="type" class="form-select">
+                        <option value="">Всі типи</option>
+                        <option value="sale" {% if request.GET.type == 'sale' %}selected{% endif %}>Продаж</option>
+                        <option value="rent" {% if request.GET.type == 'rent' %}selected{% endif %}>Оренда</option>
+                    </select>
+                </div>
+                
+                        <!-- City Filter -->
+                        <div class="mb-3">
+                            <label class="form-label">Місто</label>
+                            <select name="city" class="form-select">
+                                <option value="">Всі міста</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}" {% if request.GET.city == city %}selected{% endif %}>{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                </div>
+                
+                        <!-- Rooms Filter -->
+                        <div class="mb-3">
+                            <label class="form-label">Кількість кімнат</label>
+                            <select name="rooms" class="form-select">
+                                <option value="">Будь-яка</option>
+                                <option value="1" {% if request.GET.rooms == '1' %}selected{% endif %}>1 кімната</option>
+                                <option value="2" {% if request.GET.rooms == '2' %}selected{% endif %}>2 кімнати</option>
+                                <option value="3" {% if request.GET.rooms == '3' %}selected{% endif %}>3 кімнати</option>
+                                <option value="4" {% if request.GET.rooms == '4' %}selected{% endif %}>4+ кімнат</option>
+                    </select>
+                </div>
+                
+                        <!-- Price Range -->
+                        <div class="mb-3">
+                            <label class="form-label">Ціна (₴)</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="min_price" class="form-control" placeholder="Від" value="{{ request.GET.min_price }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="max_price" class="form-control" placeholder="До" value="{{ request.GET.max_price }}">
+                                </div>
+                </div>
+                </div>
+                
+                        <!-- Sort -->
+                        <div class="mb-3">
+                            <label class="form-label">Сортування</label>
+                            <select name="sort" class="form-select">
+                                <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>Нові спочатку</option>
+                        <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>Старі спочатку</option>
+                                <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Ціна: зростання</option>
+                                <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Ціна: спадання</option>
+                                <option value="-views_count" {% if request.GET.sort == '-views_count' %}selected{% endif %}>Популярні</option>
+                    </select>
+            </div>
+            
+                        <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Застосувати
+                </button>
+                            <a href="{% url 'properties:property_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Очистити
+                </a>
+            </div>
+        </form>
+    </div>
+            </div>
+                </div>
+                
+        <!-- Properties List -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Нерухомість</h2>
+                <span class="text-muted">{{ properties|length }} оголошень</span>
+                </div>
+                
+            {% if properties %}
+                <div class="row">
+                    {% for property in properties %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            {% if property.main_image %}
+                                <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-home fa-3x text-muted"></i>
+                    </div>
+                            {% endif %}
+                            
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-{% if property.property_type == 'sale' %}success{% else %}info{% endif %}">
+                                        {% if property.property_type == 'sale' %}Продаж{% else %}Оренда{% endif %}
+                                    </span>
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>{{ property.views_count }}
+                                    </small>
+                    </div>
+                    
+                                <h5 class="card-title">{{ property.title }}</h5>
+                                <p class="card-text text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ property.city }}<br>
+                                    <i class="fas fa-bed me-1"></i>{{ property.rooms }} кімнат<br>
+                                    <i class="fas fa-ruler-combined me-1"></i>{{ property.area }} м²
+                                </p>
+                                
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="h5 text-primary mb-0">{{ property.price|floatformat:0 }} ₴</span>
+                                        <small class="text-muted">{{ property.created_at|date:"d.m.Y" }}</small>
+                    </div>
+                                    <a href="{% url 'properties:property_detail' property.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                        Детальніше
+                    </a>
+                </div>
+                            </div>
+                        </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+                <!-- Pagination -->
+        {% if is_paginated %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">Перша</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Попередня</a>
+                            </li>
+            {% endif %}
+            
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+            
+            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Наступна</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">Остання</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4>Нічого не знайдено</h4>
+                    <p class="text-muted">Спробуйте змінити параметри пошуку</p>
+                    <a href="{% url 'properties:property_list' %}" class="btn btn-primary">
+                        Показати всі оголошення
+                    </a>
+        </div>
+        {% endif %}
+    </div>
+    </div>
+</div>
+{% endblock %}

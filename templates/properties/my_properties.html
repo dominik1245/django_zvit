@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мої оголошення - Dobre Wohnka{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="wrap">
+        <h1><i class="fas fa-user"></i> Мої оголошення</h1>
+        <p>Управляйте своїми оголошеннями про нерухомість</p>
+    </div>
+</section>
+
+<section class="my-properties-section">
+    <div class="wrap">
+        <div class="properties-actions">
+            <a href="{% url 'properties:property_add' %}" class="btn btn-primary btn-large">
+                <i class="fas fa-plus"></i> Додати оголошення
+            </a>
+            <div class="properties-stats">
+                <span class="stat-item">
+                    <i class="fas fa-home"></i>
+                    {{ page_obj.paginator.count }} оголошень
+                </span>
+                <span class="stat-item">
+                    <i class="fas fa-eye"></i>
+                    {{ total_views }} переглядів
+                </span>
+            </div>
+        </div>
+        
+        <div class="properties-grid">
+            {% for property in properties %}
+            <article class="property-card">
+                <div class="property-badge">
+                    {% if property.property_type == 'sale' %}
+                    <span class="badge badge-sale"><i class="fas fa-tags"></i> Продаж</span>
+                    {% else %}
+                    <span class="badge badge-rent"><i class="fas fa-key"></i> Оренда</span>
+                    {% endif %}
+                </div>
+                
+                <div class="property-image">
+                    <img src="/photos/pexels-pixabay-279614.jpg" alt="{{ property.title }}">
+                </div>
+                
+                <div class="property-body">
+                    <h3 class="property-title">{{ property.title }}</h3>
+                    
+                    <div class="property-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        {{ property.city }}
+                    </div>
+                    
+                    <div class="property-price">
+                        {{ property.price|floatformat:0 }} {{ property.get_currency_symbol }}
+                    </div>
+                    
+                    <div class="property-features">
+                        {% if property.rooms %}
+                        <span><i class="fas fa-door-open"></i> {{ property.rooms }} кім.</span>
+                        {% endif %}
+                        {% if property.area %}
+                        <span><i class="fas fa-ruler-combined"></i> {{ property.area }} м²</span>
+                        {% endif %}
+                        {% if property.floor %}
+                        <span><i class="fas fa-layer-group"></i> {{ property.floor }} пов.</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="property-stats">
+                        <div class="stat">
+                            <i class="fas fa-eye"></i>
+                            {{ property.views_count }} переглядів
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-calendar"></i>
+                            {{ property.created_at|date:"d.m.Y" }}
+                        </div>
+                    </div>
+                    
+                    <div class="property-actions">
+                        <a href="{% url 'properties:property_detail' property.pk %}" class="btn btn-outline btn-sm">
+                            <i class="fas fa-eye"></i> Переглянути
+                        </a>
+                        <a href="{% url 'properties:property_edit' property.pk %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit"></i> Редагувати
+                        </a>
+                        {% if property.images.exists %}
+                        <a href="{% url 'properties:property_images' property.pk %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-images"></i> Фото
+                        </a>
+                        {% else %}
+                        <a href="{% url 'properties:property_images' property.pk %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-camera"></i> Додати фото
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="no-results-full">
+                <i class="fas fa-home"></i>
+                <h3>У вас немає оголошень</h3>
+                <p>Створіть своє перше оголошення про нерухомість</p>
+                <a href="{% url 'properties:property_add' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Додати оголошення
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="page-link">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="page-link">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            {% endif %}
+            
+            <span class="page-info">
+                Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="page-link">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.properties-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.properties-stats {
+    display: flex;
+    gap: 20px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+.stat-item i {
+    color: var(--primary);
+}
+
+.property-stats {
+    display: flex;
+    gap: 15px;
+    margin: 10px 0;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.property-stats .stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.property-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.property-actions .btn {
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 12px;
+}
+
+.btn-warning {
+    background: var(--warning);
+    color: white;
+    border: none;
+}
+
+.btn-warning:hover {
+    background: #e0a800;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    border: none;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .properties-actions {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .properties-stats {
+        justify-content: center;
+    }
+    
+    .property-actions {
+        flex-direction: column;
+    }
+    
+    .property-actions .btn {
+        flex: none;
+    }
+}
+</style>
+{% endblock %}

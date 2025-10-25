@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Про нас - Dobre Wohnka{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Про компанію Dobre Wohnka</h1>
+                <p class="lead">Ми - команда професіоналів, яка допомагає знайти ідеальну нерухомість для наших клієнтів</p>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/about-hero.jpg' %}" alt="Про нас" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-center mb-5">Наша історія</h2>
+                <p class="lead text-center mb-5">
+                    Dobre Wohnka - це сучасна платформа для пошуку нерухомості, яка об'єднує продавців, орендодавців та покупців в одному місці.
+                </p>
+                
+                <div class="row mb-5">
+                    <div class="col-md-6">
+                        <h4><i class="fas fa-target text-primary me-2"></i>Наша місія</h4>
+                        <p>Зробити процес пошуку та купівлі нерухомості максимально зручним, швидким та безпечним для всіх учасників ринку.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h4><i class="fas fa-eye text-primary me-2"></i>Наше бачення</h4>
+                        <p>Стати найбільшою та найнадійнішою платформою нерухомості в Україні, яка забезпечує якісний сервіс для всіх клієнтів.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-center mb-4">Чому обирають нас?</h3>
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="p-4">
+                            <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                            <h5>Безпека</h5>
+                            <p>Всі угоди проходять через нашу систему перевірки, що гарантує безпеку для всіх сторін.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="p-4">
+                            <i class="fas fa-clock fa-3x text-primary mb-3"></i>
+                            <h5>Швидкість</h5>
+                            <p>Наші алгоритми дозволяють знайти найкращі пропозиції за мінімальний час.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="p-4">
+                            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                            <h5>Підтримка</h5>
+                            <p>Наша команда експертів завжди готова допомогти вам з будь-якими питаннями.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Наша команда</h2>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <img src="{% static 'images/team1.jpg' %}" alt="Команда" class="rounded-circle mb-3" width="100" height="100" style="object-fit: cover;">
+                        <h5>Олександр Петренко</h5>
+                        <p class="text-muted">Генеральний директор</p>
+                        <p>15+ років досвіду в сфері нерухомості</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <img src="{% static 'images/team2.jpg' %}" alt="Команда" class="rounded-circle mb-3" width="100" height="100" style="object-fit: cover;">
+                        <h5>Марія Коваленко</h5>
+                        <p class="text-muted">Керівник відділу продажів</p>
+                        <p>Експерт з комерційної нерухомості</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <img src="{% static 'images/team3.jpg' %}" alt="Команда" class="rounded-circle mb-3" width="100" height="100" style="object-fit: cover;">
+                        <h5>Дмитро Сидоренко</h5>
+                        <p class="text-muted">Технічний директор</p>
+                        <p>Розробник платформи та IT-рішень</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <h3 class="display-4 fw-bold text-primary">500+</h3>
+                <p>Об'єктів нерухомості</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="display-4 fw-bold text-primary">1000+</h3>
+                <p>Задоволених клієнтів</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="display-4 fw-bold text-primary">5+</h3>
+                <p>Років на ринку</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="display-4 fw-bold text-primary">24/7</h3>
+                <p>Підтримка клієнтів</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <h2 class="text-center mb-5">Наші цінності</h2>
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <i class="fas fa-heart fa-3x mb-3"></i>
+                <h4>Чесність</h4>
+                <p>Ми завжди чесні з нашими клієнтами та надаємо повну інформацію про об'єкти.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <i class="fas fa-star fa-3x mb-3"></i>
+                <h4>Якість</h4>
+                <p>Ми прагнемо до найвищих стандартів якості в усіх аспектах нашої роботи.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <i class="fas fa-handshake fa-3x mb-3"></i>
+                <h4>Партнерство</h4>
+                <p>Ми будуємо довгострокові відносини з нашими клієнтами та партнерами.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
